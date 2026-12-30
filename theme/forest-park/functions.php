@@ -1,0 +1,100 @@
+<?php
+defined('ABSPATH') || exit;
+
+foreach (['info', 'bridge', 'forms'] as $part) require_once __DIR__ . "/inc/$part.php";
+
+const FP_SECTIONS = ['white' => 'White', 'light' => 'Stone', 'soft' => 'Soft White', 'lift' => 'White, Rounded', 'stone' => 'Gray Plaster', 'fade' => 'Soft Fade'];
+
+add_action('after_setup_theme', function () {
+	add_theme_support('title-tag');
+	add_theme_support('post-thumbnails');
+	add_theme_support('responsive-embeds');
+	add_theme_support('html5', ['style', 'script', 'gallery', 'caption', 'search-form']);
+	add_theme_support('editor-styles');
+	add_editor_style(['assets/site.css', 'assets/editor.css']);
+	remove_theme_support('core-block-patterns');
+	register_nav_menus(['main' => 'Top Menu', 'all' => 'All Pages (menu button)', 'foot1' => 'Footer: Quick Links', 'foot2' => 'Footer: Ministries', 'foot3' => 'Footer: Next Steps']);
+});
+
+function fp_asset($file) {
+	return [get_theme_file_uri("assets/$file"), filemtime(get_theme_file_path("assets/$file"))];
+}
+
+add_action('wp_enqueue_scripts', function () {
+	wp_dequeue_style('wp-block-library-theme');
+	[$css, $v] = fp_asset('site.css');
+	wp_enqueue_style('forest-park', $css, ['wp-block-library'], $v);
+	[$js, $v] = fp_asset('site.js');
+	wp_enqueue_script('forest-park', $js, [], $v, ['strategy' => 'defer']);
+	wp_localize_script('forest-park', 'FP', ['bridge' => fp_info('bridge'), 'messages' => rest_url('forest-park/v1/messages')]);
+});
+
+add_action('init', function () {
+	foreach (FP_SECTIONS as $name => $label) register_block_style('core/group', ['name' => $name, 'label' => $label]);
+	register_block_style('core/button', ['name' => 'text', 'label' => 'Text Link']);
+	register_block_style('core/image', ['name' => 'art', 'label' => 'Artwork (wide)']);
+	register_block_pattern_category('forest-park', ['label' => 'Forest Park']);
+	add_post_type_support('page', 'excerpt');
+});
+
+add_action('enqueue_block_editor_assets', function () {
+	[$js, $v] = fp_asset('editor.js');
+	wp_enqueue_script('forest-park-editor', $js, ['wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-server-side-render'], $v);
+});
+
+// The church app opens our pages with ?app=1 and shows its own title bar.
+add_filter('body_class', function ($classes) {
+	if (isset($_GET['app'])) $classes[] = 'in-app';
+	if (!is_page() || str_contains((string) get_post_field('post_content', get_queried_object_id()), 'fp-hero')) $classes[] = 'dark-top';
+	return $classes;
+});
+add_action('wp_head', fn() => print("<script>document.documentElement.classList.add('js')</script>\n<link rel=\"icon\" href=\"" . esc_url(fp_asset('icon.svg')[0]) . "\" type=\"image/svg+xml\">\n"), 1);
+
+add_filter('get_the_archive_title_prefix', '__return_empty_string');
+add_filter('excerpt_length', fn() => 26);
+add_filter('excerpt_more', fn() => '…');
+
+// Old addresses keep working, in links people saved and in the church app.
+add_action('template_redirect', function () {
+	if (!is_404()) return;
+	$moved = [
+		'i-m-new' => 'visit', 'media' => 'watch', 'youth-programs' => 'ministries', 'group-finder' => 'small-groups',
+		'small-groups-less-than-20-groups' => 'small-groups', 'small-groups-20-groups' => 'small-groups',
+		'bible-reading-group-signup' => 'small-groups', 'blog' => 'basic-bible-study', 'event-signup' => 'events',
+	];
+	$path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+	if (preg_match('~^blog/\d{4}/\d\d/\d\d/([\w-]+)$~', $path, $m)) $to = $m[1];
+	elseif (str_starts_with($path, 'media/')) $to = 'watch';
+	else $to = $moved[$path] ?? null;
+	if ($to) { wp_safe_redirect(home_url("/$to/"), 301); exit; }
+});
+
+// Quieter and safer WordPress.
+add_filter('xmlrpc_enabled', '__return_false');
+add_filter('comments_open', '__return_false');
+add_filter('pings_open', '__return_false');
+remove_action('wp_head', 'wp_generator');
+remove_action('wp_head', 'print_emoji_detection_script', 7);
+remove_action('wp_print_styles', 'print_emoji_styles');
+add_filter('rest_endpoints', function ($routes) {
+	if (!is_user_logged_in()) unset($routes['/wp/v2/users'], $routes['/wp/v2/users/(?P<id>[\d]+)']);
+	return $routes;
+});
+add_action('admin_menu', fn() => remove_menu_page('edit-comments.php'));
+// Ten wrong passwords from one place in 15 minutes is enough.
+function fp_login_tries() { return 'fp_login_' . md5($_SERVER['REMOTE_ADDR'] ?? ''); }
+add_action('wp_login_failed', fn() => set_transient(fp_login_tries(), 1 + (int) get_transient(fp_login_tries()), 15 * MINUTE_IN_SECONDS));
+add_filter('authenticate', fn($user) => (int) get_transient(fp_login_tries()) >= 10 ? new WP_Error('fp_wait', 'Too many tries. Please wait 15 minutes.') : $user, 99);
+add_filter('login_errors', fn($e) => str_contains($e, 'Too many tries') ? $e : 'That user name or password is not right.');
+
+function fp_leaf($color = 'currentColor') {
+	static $path;
+	$path ??= preg_match('~ d="([^"]+)"~', (string) file_get_contents(get_theme_file_path('assets/leaf.svg')), $m) ? $m[1] : '';
+	return '<svg viewBox="0 0 936 668" aria-hidden="true"><path fill="' . $color . '" fill-rule="evenodd" d="' . $path . '"/></svg>';
+}
+function fp_logo() {
+	return '<a class="logo" href="' . esc_url(home_url('/')) . '" aria-label="Forest Park Church of Christ, home">' . fp_leaf() . '<span><b>Forest Park</b><small>Church of Christ</small></span></a>';
+}
+function fp_menu($location, $depth = 1) {
+	return wp_nav_menu(['theme_location' => $location, 'container' => false, 'depth' => $depth, 'fallback_cb' => '__return_empty_string', 'echo' => false]);
+}

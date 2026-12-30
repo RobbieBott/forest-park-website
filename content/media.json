@@ -1,0 +1,240 @@
+{
+ "photos": {
+  "worship": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/17485714_1179x658_*.jpg",
+   "alt": "The band leading worship at Forest Park",
+   "blur": [
+    [
+     [
+      0.084,
+      0
+     ],
+     [
+      0.357,
+      0
+     ],
+     [
+      0.357,
+      0.168
+     ],
+     [
+      0.078,
+      0.119
+     ]
+    ]
+   ]
+  },
+  "camp": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/19969389_2048x1536_*.jpg",
+   "alt": "Kids and leaders playing a game outside at camp"
+  },
+  "campcircle": {
+   "same": "camp"
+  },
+  "campline2": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/19969379_2048x1186_*.jpg",
+   "alt": "Kids working together at long tables at camp"
+  },
+  "craft": {
+   "same": "campline2"
+  },
+  "kidswall": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/19969399_1960x2048_*.jpg",
+   "alt": "Boys sitting along a wall at camp, one raising his hand"
+  },
+  "kidswallwide": {
+   "same": "kidswall"
+  },
+  "singing": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/25343071_1536x2048_*.jpg",
+   "alt": "Students singing with the band at camp",
+   "blur": [
+    [
+     [
+      0.18,
+      0.145
+     ],
+     [
+      0.37,
+      0.13
+     ],
+     [
+      0.385,
+      0.245
+     ],
+     [
+      0.19,
+      0.255
+     ]
+    ]
+   ]
+  },
+  "guitars": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/17486408_2048x1536_*.jpg",
+   "alt": "Friends playing guitar together outdoors"
+  },
+  "guitarstall": {
+   "same": "guitars"
+  },
+  "serve": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/17485814_960x720_*.jpg",
+   "alt": "Five volunteers behind a Back to School Night cake"
+  },
+  "volunteers": {
+   "same": "serve"
+  },
+  "toddlers": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/17485804_2048x1536_*.jpeg",
+   "alt": "Young children and teachers sitting in a circle in class"
+  },
+  "trunk": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/17485809_1179x888_*.jpg",
+   "alt": "A family in costume at a Trunk or Treat"
+  },
+  "studentnight": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/17485957_1179x882_*.jpg",
+   "alt": "Friends smiling behind a Forest Park Student Night photo frame"
+  },
+  "youngadults": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/17486448_1974x2048_*.jpg",
+   "alt": "Young adults together at a mountain camp"
+  },
+  "hsgrass": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/23944429_828x611_*.jpeg",
+   "alt": "High school students sitting together in the grass"
+  },
+  "arms": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/19969546_2048x1536_*.jpeg",
+   "alt": "Students standing arm in arm, facing the stage at camp"
+  },
+  "armslogo": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/13738761_1920x1080_*.png",
+   "alt": "Students standing arm in arm, facing the stage at camp"
+  },
+  "kidsclass": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/13842365_1920x1080_*.png",
+   "alt": "Kids raising their hands in class"
+  },
+  "college": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/25341531_2048x1536_*.jpg",
+   "alt": "Three friends laughing at a table at camp"
+  },
+  "water": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/25341557_960x720_*.jpg",
+   "alt": "Friends together in the water"
+  },
+  "founding": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/13686670_835x364_*.jpg",
+   "alt": "The congregation gathered in front of the church sign in its early years"
+  },
+  "sunset": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/13908856_3008x2000_*.jpeg",
+   "alt": "The sun low over a field of tall grass"
+  },
+  "forge": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/13909720_1920x1080_*.jpeg",
+   "alt": "A blacksmith hammering glowing metal"
+  },
+  "ironart": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/13909876_1000x692_*.jpeg",
+   "alt": "Iron Sharpens Iron, Proverbs 27:17"
+  },
+  "heartsart": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/22626878_1920x1080_*.png",
+   "alt": "Hearts for Home"
+  },
+  "yokeart": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/22582181_1920x1080_*.png",
+   "alt": "The Yoke"
+  },
+  "pathwaysart": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/13910468_1792x1024_*.jpg",
+   "alt": "Pathways: Living Well on Life’s Journey"
+  },
+  "divorceart": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/13910181_1920x1080_*.jpg",
+   "alt": "DivorceCare"
+  },
+  "ncart": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/22971251_1920x1080_*.png",
+   "alt": "New Christian Course"
+  },
+  "midweekart": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/13677435_2400x1350_*.jpg",
+   "alt": "Midweek Connection, Wednesdays at 7 PM"
+  },
+  "vbsart": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/24294567_1536x1024_*.png",
+   "alt": "New Creation Lab VBS"
+  },
+  "campart": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/24294582_1028x584_*.png",
+   "alt": "Son Rise Camp"
+  },
+  "nyrart": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/24294587_1920x1080_*.png",
+   "alt": "Beyond, Ephesians 2, NYR 2026"
+  },
+  "soup": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/21336080_1920x1080_*.jpg",
+   "alt": "Alphabet Soup: God’s Food for the Soul"
+  },
+  "post15122982": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/15122982_970x546_*.jpg",
+   "alt": "Grace"
+  },
+  "post15122710": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/15122710_970x546_*.jpg",
+   "alt": "Holy"
+  },
+  "post15122636": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/15122636_970x546_*.jpg",
+   "alt": "Redeemer"
+  },
+  "post15122560": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/15122560_970x546_*.jpg",
+   "alt": "Confident"
+  },
+  "post15122519": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/15122519_1920x1080_*.jpg",
+   "alt": "New Life"
+  },
+  "post15122015": {
+   "from": "https://storage1.snappages.site/W63FVB/assets/images/15122015_1920x1080_*.jpg",
+   "alt": "In The Beginning God"
+  },
+  "sisters": {
+   "art": "sisters.jpg",
+   "alt": "Sisters in Christ"
+  },
+  "kidsart": {
+   "art": "kidsart.jpg",
+   "alt": "Kids"
+  },
+  "hearts": {
+   "art": "hearts.jpg",
+   "alt": "Hearts for Home"
+  },
+  "pathways": {
+   "art": "pathways.jpg",
+   "alt": "Pathways"
+  },
+  "adults": {
+   "art": "adults.jpg",
+   "alt": "College and Young Adults"
+  },
+  "mens": {
+   "art": "mens.jpg",
+   "alt": "Men’s Ministry"
+  },
+  "yoke": {
+   "art": "yoke.jpg",
+   "alt": "The Yoke"
+  }
+ },
+ "files": {
+  "packing": "https://storage2.snappages.site/W63FVB/assets/files/Camp-Packing-List-2025.pdf",
+  "medical": "https://storage2.snappages.site/W63FVB/assets/files/Camp-Medical-Release-Form.pdf",
+  "soup1": "https://storage2.snappages.site/W63FVB/assets/files/A-God-Made-Adam-God-Made-Me.pdf"
+ }
+}

@@ -1,0 +1,18 @@
+#!/bin/bash
+# Picks up what's new on GitHub and puts it on the website. Pages edited in WordPress are left alone.
+set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root
+SITE=/opt/site WEB=/var/www/forestpark
+cd $SITE
+git fetch -q origin main
+OLD=$(cat .deployed 2>/dev/null || true) NEW=$(git rev-parse origin/main)
+[ "${1:-}" = --now ] || [ "$OLD" != "$NEW" ] || exit 0
+git reset -q --hard "$NEW"
+wp() { sudo -u www-data -H php -d memory_limit=512M /usr/local/bin/wp --path=$WEB "$@"; }
+rsync -a --delete --chown=www-data:www-data theme/forest-park/ $WEB/wp-content/themes/forest-park/
+wp theme is-active forest-park || wp theme activate forest-park
+wp eval-file $SITE/server/import.php
+wp rewrite flush
+systemctl reload php8.3-fpm
+echo "$NEW" > .deployed
+echo "$(date '+%F %T') $NEW"

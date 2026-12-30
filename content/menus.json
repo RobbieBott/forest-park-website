@@ -1,0 +1,244 @@
+{
+ "main": [
+  [
+   "Watch",
+   "watch"
+  ],
+  [
+   "Events",
+   "events"
+  ],
+  [
+   "About",
+   "about"
+  ],
+  [
+   "Connect",
+   "connect"
+  ],
+  [
+   "Ministries",
+   "ministries"
+  ],
+  [
+   "Give",
+   "give"
+  ]
+ ],
+ "foot1": [
+  [
+   "Watch",
+   "watch"
+  ],
+  [
+   "Events",
+   "events"
+  ],
+  [
+   "About",
+   "about"
+  ],
+  [
+   "Connect",
+   "connect"
+  ],
+  [
+   "Ministries",
+   "ministries"
+  ],
+  [
+   "Give",
+   "give"
+  ]
+ ],
+ "foot2": [
+  [
+   "Kids",
+   "kids"
+  ],
+  [
+   "Jr. High",
+   "middle-school"
+  ],
+  [
+   "High School",
+   "high-school"
+  ],
+  [
+   "College",
+   "college"
+  ],
+  [
+   "Men",
+   "men"
+  ],
+  [
+   "Women",
+   "women"
+  ]
+ ],
+ "foot3": [
+  [
+   "New Christian's Course",
+   "new-christian-s-course"
+  ],
+  [
+   "Small Groups",
+   "small-groups"
+  ],
+  [
+   "Volunteer",
+   "volunteer"
+  ],
+  [
+   "Prayer Requests",
+   "prayer-request"
+  ],
+  [
+   "Contact",
+   "contact"
+  ]
+ ],
+ "all": [
+  [
+   "About",
+   "about",
+   [
+    "I'm New",
+    "visit"
+   ],
+   [
+    "Mission and Vision",
+    "mission-and-vision"
+   ],
+   [
+    "What We Believe",
+    "what-we-believe"
+   ],
+   [
+    "Our Story",
+    "our-story"
+   ],
+   [
+    "Contact",
+    "contact"
+   ]
+  ],
+  [
+   "Connect",
+   "connect",
+   [
+    "Connect Card",
+    "connect-card"
+   ],
+   [
+    "Baptism",
+    "baptism-signup"
+   ],
+   [
+    "New Christian's Course",
+    "new-christian-s-course"
+   ],
+   [
+    "Small Groups",
+    "small-groups"
+   ],
+   [
+    "Volunteer",
+    "volunteer"
+   ],
+   [
+    "Prayer Requests",
+    "prayer-request"
+   ],
+   [
+    "Basic Bible Studies",
+    "basic-bible-study"
+   ]
+  ],
+  [
+   "Kids and Students",
+   "ministries",
+   [
+    "Preschool",
+    "preschool"
+   ],
+   [
+    "Kids",
+    "kids"
+   ],
+   [
+    "Jr. High",
+    "middle-school"
+   ],
+   [
+    "High School",
+    "high-school"
+   ],
+   [
+    "College",
+    "college"
+   ],
+   [
+    "Young Adults",
+    "young-adults"
+   ],
+   [
+    "Summer Programs",
+    "summer-programs"
+   ]
+  ],
+  [
+   "Adults",
+   "ministries",
+   [
+    "Midweek",
+    "midweek"
+   ],
+   [
+    "Men",
+    "men"
+   ],
+   [
+    "Women",
+    "women"
+   ],
+   [
+    "The Yoke",
+    "the-yoke"
+   ],
+   [
+    "Hearts For Home",
+    "hearts-for-home"
+   ],
+   [
+    "Pathways",
+    "pathways"
+   ],
+   [
+    "Divorce Care",
+    "divorce-care"
+   ],
+   [
+    "Grief Share",
+    "grief-share"
+   ]
+  ],
+  [
+   "Watch",
+   "watch",
+   [
+    "Events",
+    "events"
+   ],
+   [
+    "Give",
+    "give"
+   ],
+   [
+    "Get the App",
+    "app"
+   ]
+  ]
+ ]
+}

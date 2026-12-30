@@ -1,0 +1,6 @@
+#!/bin/bash
+# Every night: the database, kept for two weeks.
+set -euo pipefail
+D=/var/backups/forestpark; mkdir -p $D && chmod 700 $D
+mysqldump --single-transaction forestpark | gzip > "$D/$(date +%F).sql.gz"
+find $D -name '*.sql.gz' -mtime +14 -delete

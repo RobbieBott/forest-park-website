@@ -1,0 +1,5 @@
+.editor-styles-wrapper{overflow:auto}
+.editor-styles-wrapper .pluscard :is(p,.wp-block-buttons){display:flex!important}
+.editor-styles-wrapper .belt{display:flex;gap:16px;overflow-x:auto}
+.editor-styles-wrapper .grow{--in:0px;--gr:0px;height:420px}
+.editor-styles-wrapper>.is-root-container>.alignfull{width:100%;max-width:none}
