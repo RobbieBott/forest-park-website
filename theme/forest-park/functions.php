@@ -99,6 +99,8 @@ add_action('template_redirect', function () {
 add_filter('xmlrpc_enabled', '__return_false');
 add_filter('comments_open', '__return_false');
 add_filter('pings_open', '__return_false');
+// The test address stays out of Google whatever Settings › Reading says; the real one follows that setting
+add_filter('option_blog_public', fn($v) => str_ends_with((string) wp_parse_url(get_option('home'), PHP_URL_HOST), '.sslip.io') ? '0' : $v);
 remove_action('wp_head', 'wp_generator');
 remove_action('wp_head', 'print_emoji_detection_script', 7);
 remove_action('wp_print_styles', 'print_emoji_styles');
