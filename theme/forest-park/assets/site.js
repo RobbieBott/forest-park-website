@@ -146,6 +146,7 @@
       const a = await r.json();
       if (a.ok) { form.replaceChildren(msg); } else msg.classList.add('bad');
       msg.textContent = a.message;
+      msg.scrollIntoView({ block: a.ok ? 'center' : 'nearest' }); // the form just shrank to one line, so the page would be left below it
     } catch { msg.classList.add('bad'); msg.textContent = 'That did not go through. Please try again, or call the church office.'; }
     button.disabled = false;
   });

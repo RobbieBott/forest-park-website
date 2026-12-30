@@ -6,7 +6,7 @@
 			<div><strong>Ministries</strong><?php echo fp_menu('foot2'); ?></div>
 			<div><strong>Next Steps</strong><?php echo fp_menu('foot3'); ?></div>
 			<div>
-				<strong>Location</strong><p><a href="https://www.google.com/maps/search/?api=1&amp;query=<?php echo rawurlencode('Forest Park Church of Christ, ' . str_replace("\n", ', ', fp_info('address'))); ?>"><?php echo nl2br(esc_html(fp_info('address'))); ?></a></p>
+				<strong>Location</strong><p><a href="https://www.google.com/maps/search/?api=1&amp;query=<?php echo rawurlencode('Forest Park Church of Christ, ' . preg_replace('/,?\s*\R\s*/', ', ', fp_info('address'))); ?>"><?php echo nl2br(esc_html(fp_info('address'))); ?></a></p>
 				<strong>Phone</strong><p><a href="tel:+1<?php echo esc_attr(preg_replace('/\D/', '', fp_info('phone'))); ?>"><?php echo esc_html(fp_info('phone')); ?></a></p>
 				<strong>Service Times</strong><p><?php echo nl2br(esc_html(fp_info('services'))); ?></p>
 			</div>
