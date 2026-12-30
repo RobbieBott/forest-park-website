@@ -66,10 +66,23 @@ add_action('wp_head', function () {
 	];
 	foreach (array_filter($tags) as $k => $v) echo '<meta property="' . $k . '" content="' . esc_attr(wp_strip_all_tags($v)) . "\">\n";
 	if ($words) echo '<meta name="description" content="' . esc_attr(wp_strip_all_tags($words)) . "\">\n";
-	echo '<meta name="twitter:card" content="summary_large_image">' . "\n" . '<link rel="apple-touch-icon" href="' . esc_url(fp_asset('touch.png')[0]) . "\">\n";
+	echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
 }, 2);
 
-add_action('wp_head', fn() => print("<script>(c=>{c.add('js');try{const q=new URLSearchParams(location.search),v=q.get('app')??q.get('embed');if(v!==null)sessionStorage.inApp=v==='0'?'':1;if(sessionStorage.inApp)c.add('in-app')}catch(e){}})(document.documentElement.classList)</script>\n<link rel=\"icon\" href=\"" . esc_url(fp_asset('icon.svg')[0]) . "\" type=\"image/svg+xml\">\n"), 1);
+add_action('wp_head', fn() => print("<script>(c=>{c.add('js');try{const q=new URLSearchParams(location.search),v=q.get('app')??q.get('embed');if(v!==null)sessionStorage.inApp=v==='0'?'':1;if(sessionStorage.inApp)c.add('in-app')}catch(e){}})(document.documentElement.classList)</script>\n"), 1);
+
+// The leaf in the browser tab, WordPress's own pages included. A Site Icon chosen in Settings › General takes over.
+$fp_icons = function () {
+	if (has_site_icon()) return;
+	[$ico, $svg, $touch] = array_map(fn($f) => esc_url(implode('?v=', fp_asset($f))), ['favicon.ico', 'icon.svg', 'touch.png']);
+	echo "<link rel=\"icon\" href=\"$ico\" sizes=\"32x32\">\n<link rel=\"icon\" href=\"$svg\" type=\"image/svg+xml\">\n<link rel=\"apple-touch-icon\" href=\"$touch\">\n";
+};
+foreach (['wp_head', 'admin_head', 'login_head'] as $where) add_action($where, $fp_icons, 1);
+add_action('do_faviconico', function () { // for browsers that just ask for /favicon.ico
+	if (has_site_icon()) return;
+	wp_redirect(implode('?v=', fp_asset('favicon.ico')));
+	exit;
+});
 
 // Smaller sizes of uploaded photos are made as WebP, about half the weight.
 add_filter('image_editor_output_format', fn($f) => ['image/jpeg' => 'image/webp', 'image/png' => 'image/webp'] + (array) $f);
