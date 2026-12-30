@@ -23,16 +23,35 @@
   addEventListener('resize', onScroll);
   onScroll();
 
-  // Photo cards with a + button
+  // Photo cards: the words and the button slide up when you point at one, or tap it on a phone
+  const cards = [];
   for (const card of $$('.pluscard')) {
-    if (!$('p', card)) continue;
-    const name = $('h3', card)?.textContent || '';
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'plus'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'More about ' + name);
-    b.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v18M1 10h18" stroke="#fff" stroke-width="2.5"/></svg>';
-    b.onclick = () => b.setAttribute('aria-expanded', card.classList.toggle('open'));
-    card.classList.add('has-more');
-    card.append(b);
+    const link = $('.wp-block-buttons a', card), title = $('h3', card);
+    if (!link || !title) continue;
+    const slide = document.createElement('div'), name = document.createElement('strong'), plus = document.createElement('a');
+    slide.className = 'slide';
+    name.textContent = title.textContent;
+    name.setAttribute('aria-hidden', 'true'); // the card already says it
+    slide.append(name, ...$$('p, .wp-block-buttons', card));
+    plus.className = 'plus';
+    plus.href = link.href;
+    plus.tabIndex = -1;
+    plus.setAttribute('aria-hidden', 'true');
+    plus.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 1v18M1 10h18"/></svg><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 3l7 7-7 7M10 3l7 7-7 7"/></svg>';
+    card.append(plus, slide);
+    card.classList.add('slides');
+    cards.push(card);
+
+    let finger = false;
+    card.addEventListener('pointerdown', (e) => { finger = e.pointerType !== 'mouse'; });
+    card.addEventListener('click', (e) => {
+      if (slide.contains(e.target)) return;
+      if (!finger) { if (!plus.contains(e.target)) link.click(); return; }
+      if (card.classList.contains('open') && plus.contains(e.target)) return;
+      e.preventDefault();
+      const open = !card.classList.contains('open');
+      for (const c of cards) c.classList.toggle('open', c === card && open);
+    });
   }
 
   // The moving row of art: a second copy makes it endless
