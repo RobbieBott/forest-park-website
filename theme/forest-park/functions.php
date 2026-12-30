@@ -48,6 +48,24 @@ add_filter('body_class', function ($classes) {
 	if (!is_page() || str_contains((string) get_post_field('post_content', get_queried_object_id()), 'fp-hero')) $classes[] = 'dark-top';
 	return $classes;
 });
+// What a phone or Facebook shows when someone sends a link: the page's Featured Image, or our logo card
+add_action('wp_head', function () {
+	$id = is_singular() ? get_queried_object_id() : 0;
+	$photo = $id ? wp_get_attachment_image_src(get_post_thumbnail_id($id), 'full') : false;
+	[$url, $w, $h] = $photo ?: [implode('?v=', fp_asset('share.jpg')), 1200, 630];
+	$words = $id && has_excerpt($id) ? get_the_excerpt($id) : get_bloginfo('description');
+	$name = get_bloginfo('name');
+	$tags = [
+		'og:site_name' => $name, 'og:type' => is_single() ? 'article' : 'website',
+		'og:title' => !$id || is_front_page() ? $name : get_the_title($id),
+		'og:description' => $words, 'og:url' => $id ? get_permalink($id) : home_url('/'),
+		'og:image' => $url, 'og:image:width' => $w, 'og:image:height' => $h, 'og:image:alt' => $photo ? '' : $name,
+	];
+	foreach (array_filter($tags) as $k => $v) echo '<meta property="' . $k . '" content="' . esc_attr(wp_strip_all_tags($v)) . "\">\n";
+	if ($words) echo '<meta name="description" content="' . esc_attr(wp_strip_all_tags($words)) . "\">\n";
+	echo '<meta name="twitter:card" content="summary_large_image">' . "\n" . '<link rel="apple-touch-icon" href="' . esc_url(fp_asset('touch.png')[0]) . "\">\n";
+}, 2);
+
 add_action('wp_head', fn() => print("<script>document.documentElement.classList.add('js')</script>\n<link rel=\"icon\" href=\"" . esc_url(fp_asset('icon.svg')[0]) . "\" type=\"image/svg+xml\">\n"), 1);
 
 // Smaller sizes of uploaded photos are made as WebP, about half the weight.
