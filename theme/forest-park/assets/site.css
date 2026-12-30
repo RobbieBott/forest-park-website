@@ -225,7 +225,7 @@ html:not(.js) .belt{overflow-x:auto}
 .live-frame,.player{position:relative;border-radius:var(--round);overflow:hidden;background:#fff}
 /* Sunday Bridge puts 30px around the picture and the countdown under it: hide the first, make room for the second */
 .live-frame{container-type:inline-size;border:1px solid #d9d9d5}
-.live-frame iframe{display:block;width:calc(100% + 60px);height:calc(56.25cqi + 170px);margin:-30px -30px -26px;border:0}
+.live-frame iframe{display:block;width:calc(100% + 60px);max-width:none;height:calc(56.25cqi + 170px);margin:-30px -30px -26px;border:0}
 .cal{display:block;width:100%;border:0;min-height:480px}
 dialog.player{width:min(720px,94vw,125vh);max-width:none;padding:0;border:0;color:#fff;border-radius:24px;container-type:inline-size}
 dialog.player::backdrop{background:rgba(0,0,0,.8)}
