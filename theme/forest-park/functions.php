@@ -53,6 +53,7 @@ add_action('wp_head', function () {
 	$id = is_singular() ? get_queried_object_id() : 0;
 	$photo = $id ? wp_get_attachment_image_src(get_post_thumbnail_id($id), 'full') : false;
 	[$url, $w, $h] = $photo ?: [implode('?v=', fp_asset('share.jpg')), 1200, 630];
+	if ($photo) $url = wp_get_original_image_url(get_post_thumbnail_id($id)) ?: $url; // the JPEG: not every app reads WebP
 	$words = $id && has_excerpt($id) ? get_the_excerpt($id) : get_bloginfo('description');
 	$name = get_bloginfo('name');
 	$tags = [
