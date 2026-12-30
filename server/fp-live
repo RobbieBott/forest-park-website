@@ -1,0 +1,11 @@
+#!/bin/bash
+# Looks every two minutes. When forestparkchurch.org points at this server, the website takes that name.
+set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root
+LIVE=forestparkchurch.org
+[ "$(cat /etc/fp-host 2>/dev/null || true)" != "$LIVE" ] || exit 0
+IP=$(curl -fsS http://169.254.169.254/metadata/v1/interfaces/public/0/ipv4/address)
+[ "$(getent ahostsv4 "$LIVE" | awk '{print $1}' | sort -u)" = "$IP" ] || exit 0
+echo "$(date '+%F %T') $LIVE points here now"
+echo "$LIVE" > /etc/fp-host
+bash /opt/site/server/setup.sh || { rm -f /etc/fp-host; exit 1; } # tries again in two minutes

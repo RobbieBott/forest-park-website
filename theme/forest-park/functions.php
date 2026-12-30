@@ -42,9 +42,11 @@ add_action('enqueue_block_editor_assets', function () {
 	wp_enqueue_script('forest-park-editor', $js, ['wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-server-side-render'], $v);
 });
 
-// The church app opens our pages with ?app=1 and shows its own title bar.
+// An app shows its own title bar, so our header and footer stay out: ?app=1 from the church app, ?embed=1
+// from Subsplash's (what the old website used). It lasts for the whole visit; ?app=0 brings them back.
+add_filter('query_vars', fn($vars) => array_diff($vars, ['embed'])); // WordPress would show its own little preview card for ?embed=1
 add_filter('body_class', function ($classes) {
-	if (isset($_GET['app'])) $classes[] = 'in-app';
+	if (($_GET['app'] ?? $_GET['embed'] ?? '0') !== '0') $classes[] = 'in-app';
 	if (!is_page() || str_contains((string) get_post_field('post_content', get_queried_object_id()), 'fp-hero')) $classes[] = 'dark-top';
 	return $classes;
 });
@@ -67,7 +69,7 @@ add_action('wp_head', function () {
 	echo '<meta name="twitter:card" content="summary_large_image">' . "\n" . '<link rel="apple-touch-icon" href="' . esc_url(fp_asset('touch.png')[0]) . "\">\n";
 }, 2);
 
-add_action('wp_head', fn() => print("<script>document.documentElement.classList.add('js')</script>\n<link rel=\"icon\" href=\"" . esc_url(fp_asset('icon.svg')[0]) . "\" type=\"image/svg+xml\">\n"), 1);
+add_action('wp_head', fn() => print("<script>(c=>{c.add('js');try{const q=new URLSearchParams(location.search),v=q.get('app')??q.get('embed');if(v!==null)sessionStorage.inApp=v==='0'?'':1;if(sessionStorage.inApp)c.add('in-app')}catch(e){}})(document.documentElement.classList)</script>\n<link rel=\"icon\" href=\"" . esc_url(fp_asset('icon.svg')[0]) . "\" type=\"image/svg+xml\">\n"), 1);
 
 // Smaller sizes of uploaded photos are made as WebP, about half the weight.
 add_filter('image_editor_output_format', fn($f) => ['image/jpeg' => 'image/webp', 'image/png' => 'image/webp'] + (array) $f);
@@ -83,12 +85,14 @@ add_action('template_redirect', function () {
 		'i-m-new' => 'visit', 'media' => 'watch', 'youth-programs' => 'ministries', 'group-finder' => 'small-groups',
 		'small-groups-less-than-20-groups' => 'small-groups', 'small-groups-20-groups' => 'small-groups',
 		'bible-reading-group-signup' => 'small-groups', 'blog' => 'basic-bible-study', 'event-signup' => 'events',
+		'missions' => 'ministries', 'firstwatch' => 'basic-bible-study', 'the-first-watch-week-two' => 'basic-bible-study', 'the-first-watch-week-three' => 'basic-bible-study',
 	];
 	$path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
 	if (preg_match('~^blog/\d{4}/\d\d/\d\d/([\w-]+)$~', $path, $m)) $to = $m[1];
 	elseif (str_starts_with($path, 'media/')) $to = 'watch';
 	else $to = $moved[$path] ?? null;
-	if ($to) { wp_safe_redirect(home_url("/$to/"), 301); exit; }
+	$more = (string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY); // ?embed=1 has to survive
+	if ($to) { wp_safe_redirect(home_url("/$to/") . ($more ? "?$more" : ''), 301); exit; }
 });
 
 // Quieter and safer WordPress.

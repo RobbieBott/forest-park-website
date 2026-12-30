@@ -8,7 +8,9 @@ apt() { command apt-get -y -q -o DPkg::Lock::Timeout=600 "$@"; }
 wp() { sudo -u www-data -H php -d memory_limit=512M /usr/local/bin/wp --path="$WEB" "$@"; }
 
 IP=$(curl -fsS http://169.254.169.254/metadata/v1/interfaces/public/0/ipv4/address)
-HOST=$(cat /etc/fp-host 2>/dev/null || echo "${IP//./-}.sslip.io") # put the real address in /etc/fp-host, then run this again
+LIVE=forestparkchurch.org TEMP=${IP//./-}.sslip.io
+HOST=$(cat /etc/fp-host 2>/dev/null || echo "$TEMP") # fp-live puts forestparkchurch.org in there once it points here
+if [ "$HOST" = "$LIVE" ]; then OTHERS="www.$LIVE, $TEMP"; else OTHERS="$LIVE, www.$LIVE"; fi
 ADMIN_EMAIL=$(cat /etc/fp-admin-email 2>/dev/null || echo info@forestparkchurch.org)
 
 timedatectl set-timezone America/Chicago
@@ -64,10 +66,31 @@ X
 	wp plugin delete akismet hello 2>/dev/null || true
 fi
 OLD=$(wp option get home)
-if [ "$OLD" != "https://$HOST" ]; then wp search-replace "$OLD" "https://$HOST" --skip-columns=guid --quiet; wp cache flush; fi
+if [ "$OLD" != "https://$HOST" ]; then
+	wp eval-file "$SITE/server/move.php" "$OLD" "https://$HOST"
+	if [ "$HOST" = "$LIVE" ]; then wp option update blog_public 1; fi # search engines may come in now
+fi
 
 cat > /etc/caddy/Caddyfile <<X
+{
+	on_demand_tls {
+		ask http://127.0.0.1:9123
+	}
+}
+# Which other names may get a certificate, the first time someone comes in by one
+http://127.0.0.1:9123 {
+	bind 127.0.0.1
+	@ours query domain=$LIVE domain=www.$LIVE domain=$TEMP
+	respond @ours "yes" 200
+	respond "no" 403
+}
 http://$IP {
+	redir https://$HOST{uri} 302
+}
+$OTHERS {
+	tls {
+		on_demand
+	}
 	redir https://$HOST{uri} 302
 }
 $HOST {
@@ -91,9 +114,10 @@ X
 caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile
 systemctl reload caddy || systemctl restart caddy
 
-install -m 755 "$SITE/server/fp-deploy" "$SITE/server/fp-password" "$SITE/server/fp-backup" /usr/local/bin/
+install -m 755 "$SITE/server/fp-deploy" "$SITE/server/fp-password" "$SITE/server/fp-backup" "$SITE/server/fp-live" /usr/local/bin/
 cat > /etc/cron.d/forest-park <<'X'
 */2 * * * * root flock -n /run/fp-deploy /usr/local/bin/fp-deploy >> /var/log/fp-deploy.log 2>&1
+*/2 * * * * root flock -n /run/fp-live /usr/local/bin/fp-live >> /var/log/fp-live.log 2>&1
 */5 * * * * www-data php /var/www/forestpark/wp-cron.php >/dev/null 2>&1
 40 3 * * * root /usr/local/bin/fp-backup
 X
