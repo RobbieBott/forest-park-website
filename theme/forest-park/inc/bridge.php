@@ -28,13 +28,44 @@ function fp_messages() {
 	return $list;
 }
 add_action('rest_api_init', fn() => register_rest_route('forest-park/v1', '/messages', ['methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function () {
-	$r = rest_ensure_response(fp_messages());
+	$r = rest_ensure_response(array_map(fn($m) => ['picture' => fp_picture($m)] + $m, fp_messages()));
 	$r->header('Cache-Control', 'public, max-age=300');
 	return $r;
 }]));
 
+/**
+ * A small copy of a sermon's picture. The originals can be 4 MB; ours are about 50 KB.
+ * The first visitor to need one gets it made (fp_make_picture), everyone after gets the file.
+ */
+function fp_picture($m) {
+	if (!$m['picture']) return get_theme_file_uri('assets/plaster.jpg');
+	$dir = wp_upload_dir(null, false);
+	$file = '/sermons/' . md5($m['picture']) . '.webp';
+	return is_file($dir['basedir'] . $file) ? $dir['baseurl'] . $file : rest_url('forest-park/v1/picture/' . rawurlencode($m['id']));
+}
+function fp_make_picture($request) {
+	$m = current(array_filter(fp_messages(), fn($m) => $m['id'] === $request['id']));
+	if (!$m || !$m['picture']) return new WP_Error('none', 'No picture', ['status' => 404]);
+	$dir = wp_upload_dir(null, false)['basedir'] . '/sermons';
+	$file = $dir . '/' . md5($m['picture']) . '.webp';
+	$to = $m['picture'];
+	if (!is_file($file) && wp_mkdir_p($dir)) {
+		$r = wp_remote_get($m['picture'], ['timeout' => 20, 'limit_response_size' => 15 * MB_IN_BYTES]);
+		$im = is_wp_error($r) ? false : @imagecreatefromstring(wp_remote_retrieve_body($r));
+		if ($im) {
+			imagepalettetotruecolor($im);
+			if (imagesx($im) > 960) $im = imagescale($im, 960, -1, IMG_BICUBIC);
+			$tmp = "$file." . wp_generate_password(6, false);
+			if (imagewebp($im, $tmp, 80)) rename($tmp, $file);
+		}
+	}
+	if (is_file($file)) $to = fp_picture($m);
+	return new WP_REST_Response(null, 302, ['Location' => $to, 'Cache-Control' => 'public, max-age=300']);
+}
+add_action('rest_api_init', fn() => register_rest_route('forest-park/v1', '/picture/(?P<id>[\w-]+)', ['methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => 'fp_make_picture']));
+
 function fp_play_button($m, $class = 'play') {
-	return '<button type="button" class="' . $class . '" data-watch="' . esc_attr($m['id']) . '" aria-label="' . esc_attr('Watch ' . $m['title']) . '"><img src="' . esc_url($m['picture']) . '" alt="" loading="lazy">' . FP_PLAY . '</button>';
+	return '<button type="button" class="' . $class . '" data-watch="' . esc_attr($m['id']) . '" aria-label="' . esc_attr('Watch ' . $m['title']) . '"><img src="' . esc_url(fp_picture($m)) . '" alt="" loading="lazy">' . FP_PLAY . '</button>';
 }
 function fp_studies_list($posts) {
 	$out = '';
@@ -51,7 +82,7 @@ add_action('init', function () {
 		}],
 		'messages' => [[], function () {
 			$out = '';
-			foreach (array_slice(fp_messages(), 0, 12) as $m) $out .= '<li><button type="button" data-watch="' . esc_attr($m['id']) . '"><span class="play"><img src="' . esc_url($m['picture']) . '" alt="" loading="lazy">' . FP_PLAY . '</span><strong>' . esc_html($m['title']) . '</strong><small>' . esc_html(implode(' | ', array_filter([$m['date'], $m['by']]))) . '</small></button></li>';
+			foreach (array_slice(fp_messages(), 0, 12) as $m) $out .= '<li><button type="button" data-watch="' . esc_attr($m['id']) . '"><span class="play"><img src="' . esc_url(fp_picture($m)) . '" alt="" loading="lazy">' . FP_PLAY . '</span><strong>' . esc_html($m['title']) . '</strong><small>' . esc_html(implode(' | ', array_filter([$m['date'], $m['by']]))) . '</small></button></li>';
 			return '<div class="message-browser"><div class="tools"><input type="search" placeholder="Search by title, speaker or series" aria-label="Search messages"><select aria-label="Series"><option value="">All series</option></select></div><ul class="messages">' . $out . '</ul><div class="wp-block-buttons is-content-justification-center"><div class="wp-block-button"><button type="button" class="wp-block-button__link show-more">Show more</button></div></div></div>';
 		}],
 		'live' => [[], fn() => '<div class="live-frame"><iframe src="' . esc_url(fp_info('bridge') . '/embed/church-app/live') . '" title="Live stream" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>'],

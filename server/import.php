@@ -18,6 +18,16 @@ $add = function ($key, $tmp, $name, $alt) {
 	update_post_meta($id, '_wp_attachment_image_alt', $alt);
 	return $id;
 };
+// Photos from the old website: at most 2000 wide, saved as JPEG (some were 3 MB PNGs).
+$light = function ($file) {
+	$im = imagecreatefromstring(file_get_contents($file));
+	$w = imagesx($im); $h = imagesy($im); $to = min(2000, $w);
+	$out = imagecreatetruecolor($to, (int) round($h * $to / $w));
+	imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));
+	imagecopyresampled($out, $im, 0, 0, 0, 0, $to, imagesy($out), $w, $h);
+	imageinterlace($out, true);
+	imagejpeg($out, $file, 82);
+};
 // Song words on a screen in the picture are blurred: the picture is softened, then put back inside the marked area.
 $blur = function ($file, $areas) {
 	$im = imagecreatefromstring(file_get_contents($file)); $w = imagesx($im); $h = imagesy($im);
@@ -47,6 +57,12 @@ $get = function ($pattern) use ($local) {
 	return null;
 };
 
+// The first import kept the originals. Make room for lighter ones, once.
+$heavy = [];
+foreach (get_posts(['post_type' => 'attachment', 'post_status' => 'inherit', 'meta_key' => 'fp_key', 'numberposts' => -1]) as $a) {
+	$key = get_post_meta($a->ID, 'fp_key', true);
+	if (isset($media['photos'][$key]['from']) && !get_post_meta($a->ID, 'fp_light', true)) { delete_post_meta($a->ID, 'fp_key'); $heavy[] = $a->ID; }
+}
 $ids = [];
 foreach ($media['photos'] as $key => $m) {
 	if (isset($m['same'])) { $ids[$key] = $ids[$m['same']] ?? 0; continue; }
@@ -54,8 +70,9 @@ foreach ($media['photos'] as $key => $m) {
 	if (isset($m['art'])) { $t = wp_tempnam($m['art']); copy("$dir/art/$m[art]", $t); $ids[$key] = $add($key, $t, $m['art'], $m['alt']); continue; }
 	if (!($got = $get($m['from']))) { WP_CLI::warning("$key: could not be downloaded"); continue; }
 	[$t, $name] = $got;
-	if (!empty($m['blur'])) { $blur($t, $m['blur']); $name = pathinfo($name, PATHINFO_FILENAME) . '.jpg'; }
-	$ids[$key] = $add($key, $t, $name, $m['alt']);
+	$light($t);
+	if (!empty($m['blur'])) $blur($t, $m['blur']);
+	if ($ids[$key] = $add($key, $t, pathinfo($name, PATHINFO_FILENAME) . '.jpg', $m['alt'])) update_post_meta($ids[$key], 'fp_light', 1);
 	WP_CLI::log("photo $key");
 }
 $files = [];
@@ -101,6 +118,13 @@ foreach ($site['posts'] as $p) {
 }
 update_option('show_on_front', 'page');
 update_option('page_on_front', $page['home']);
+
+foreach ($heavy as $id) { // nothing may still show it
+	global $wpdb;
+	$base = pathinfo(get_attached_file($id), PATHINFO_FILENAME);
+	if (!$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $wpdb->posts WHERE post_type IN ('page','post') AND post_content LIKE %s", '%' . $wpdb->esc_like("/$base.") . '%'))
+		&& !$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $wpdb->postmeta WHERE meta_key = '_thumbnail_id' AND meta_value = %d", $id))) wp_delete_attachment($id, true);
+}
 
 // Menus are only made once, so changes in Appearance › Menus stay.
 $names = ['main' => 'Top Menu', 'all' => 'All Pages', 'foot1' => 'Footer: Quick Links', 'foot2' => 'Footer: Ministries', 'foot3' => 'Footer: Next Steps'];

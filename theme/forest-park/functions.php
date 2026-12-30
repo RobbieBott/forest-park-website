@@ -50,6 +50,9 @@ add_filter('body_class', function ($classes) {
 });
 add_action('wp_head', fn() => print("<script>document.documentElement.classList.add('js')</script>\n<link rel=\"icon\" href=\"" . esc_url(fp_asset('icon.svg')[0]) . "\" type=\"image/svg+xml\">\n"), 1);
 
+// Smaller sizes of uploaded photos are made as WebP, about half the weight.
+add_filter('image_editor_output_format', fn($f) => ['image/jpeg' => 'image/webp', 'image/png' => 'image/webp'] + (array) $f);
+
 add_filter('get_the_archive_title_prefix', '__return_empty_string');
 add_filter('excerpt_length', fn() => 26);
 add_filter('excerpt_more', fn() => '…');
