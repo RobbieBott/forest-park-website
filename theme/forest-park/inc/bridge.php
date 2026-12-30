@@ -64,6 +64,25 @@ function fp_make_picture($request) {
 }
 add_action('rest_api_init', fn() => register_rest_route('forest-park/v1', '/picture/(?P<id>[\w-]+)', ['methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => 'fp_make_picture']));
 
+/** The app's privacy policy or terms. Sunday Bridge has the words, because they have to match what the app does; the last good copy is kept. */
+function fp_policy($which) {
+	if (!in_array($which, ['privacy', 'terms'], true)) return '';
+	$html = get_transient("fp_policy_$which");
+	if (is_string($html)) return $html;
+	$html = get_option("fp_policy_last_$which", '');
+	$from = fp_info('bridge') . "/api/public/church-app/$which";
+	$r = wp_remote_get($from, ['timeout' => 12]);
+	$good = wp_remote_retrieve_response_code($r) === 200 && preg_match('~<p class="effective">.*(?=</body>)~s', wp_remote_retrieve_body($r), $m);
+	if ($good) {
+		$words = preg_replace('~<p>You can also reach us through our website:.*?</p>~s', '', $m[0]);
+		$html = wp_kses_post(str_replace(['<h2>', '</h2>'], ['<h3>', '</h3>'], $words));
+		update_option("fp_policy_last_$which", $html, false);
+	}
+	$html = $html ?: '<p><a href="' . esc_url($from) . '">Read it on Sunday Bridge</a></p>';
+	set_transient("fp_policy_$which", $html, $good ? HOUR_IN_SECONDS : MINUTE_IN_SECONDS);
+	return $html;
+}
+
 function fp_play_button($m, $class = 'play') {
 	return '<button type="button" class="' . $class . '" data-watch="' . esc_attr($m['id']) . '" aria-label="' . esc_attr('Watch ' . $m['title']) . '"><img src="' . esc_url(fp_picture($m)) . '" alt="" loading="lazy">' . FP_PLAY . '</button>';
 }
@@ -87,6 +106,7 @@ add_action('init', function () {
 		}],
 		'live' => [[], fn() => '<div class="live-frame"><iframe src="' . esc_url(fp_info('bridge') . '/embed/church-app/live') . '" title="Live stream" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>'],
 		'calendar' => [['calendar' => ['type' => 'string', 'default' => '']], fn($a) => '<iframe class="cal" src="' . esc_url(add_query_arg(array_filter(['calendar' => $a['calendar']]), fp_info('bridge') . '/embed/church-app/calendar')) . '" title="Upcoming events"></iframe>'],
+		'policy' => [['page' => ['type' => 'string', 'default' => 'privacy']], fn($a) => fp_policy($a['page'])],
 		'studies' => [['category' => ['type' => 'string', 'default' => 'basic-bible-study']], fn($a) => fp_studies_list(get_posts(['category_name' => $a['category'], 'numberposts' => 60]))],
 		'form' => [['title' => ['type' => 'string', 'default' => ''], 'fields' => ['type' => 'string', 'default' => ''], 'button' => ['type' => 'string', 'default' => 'Send'], 'to' => ['type' => 'string', 'default' => ''], 'thanks' => ['type' => 'string', 'default' => '']], 'fp_form_html'],
 	];

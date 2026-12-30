@@ -14,7 +14,7 @@
 		<div class="foot-end">
 			<div>
 				<?php echo fp_logo(); ?>
-				<p class="foot-small"><a href="<?php echo esc_url(fp_info('bridge') . '/api/public/church-app/privacy'); ?>">Privacy Policy</a></p>
+				<p class="foot-small"><a href="<?php echo esc_url(home_url('/privacy/')); ?>">Privacy Policy</a> <a href="<?php echo esc_url(home_url('/terms/')); ?>">Terms of Use</a></p>
 			</div>
 			<div class="social">
 				<?php if ($fb = fp_info('facebook')) : ?><a href="<?php echo esc_url($fb); ?>" aria-label="Forest Park on Facebook"><svg width="13" height="22" viewBox="0 0 13 22" aria-hidden="true"><path fill="#fff" d="M12 12.300l.6-3.900H8.800V5.900c0-1.100.5-2.100 2.200-2.100h1.700V.5S11.200.2 9.700.2C6.600.2 4.600 2.100 4.600 5.400v3H1.100v3.900h3.500V22h4.200v-9.700z"/></svg></a><?php endif; ?>

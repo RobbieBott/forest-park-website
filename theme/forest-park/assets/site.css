@@ -122,7 +122,7 @@ p:last-child{margin-bottom:0}
 .is-style-stone .wp-block-quote p{color:#fff}
 .is-style-stone .wp-block-quote cite{color:var(--ink)}
 .reading.wp-block-group.alignfull>*{max-width:760px}
-.reading>.wp-block-image+h2{margin-top:48px}
+.reading>.wp-block-image+h2,.reading>p+h2{margin-top:48px}
 .reading>h2+p{margin-top:20px}
 .fp-content ul:not([class]),.fp-content ol:not([class]),.wp-block-list{padding-left:22px}
 .fp-content li{margin-bottom:6px}
@@ -295,7 +295,7 @@ textarea{min-height:130px;resize:vertical}
 .foot .logo svg{width:50px;height:36px}
 .foot .logo b{font-size:33px;line-height:28px}
 .foot .logo small{font-size:10.5px;line-height:12px;margin-top:4px;letter-spacing:.25em}
-.foot-small{margin:14px 0 0;font-size:12px;color:#cfcfcf}
+.foot-small{display:flex;gap:16px;margin:14px 0 0;font-size:12px;color:#cfcfcf}
 .social{display:flex;gap:8px}
 .social a{width:44px;height:44px;display:grid;place-items:center}
 

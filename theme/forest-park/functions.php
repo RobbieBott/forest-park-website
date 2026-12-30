@@ -98,6 +98,7 @@ add_action('template_redirect', function () {
 		'i-m-new' => 'visit', 'media' => 'watch', 'youth-programs' => 'ministries', 'group-finder' => 'small-groups',
 		'small-groups-less-than-20-groups' => 'small-groups', 'small-groups-20-groups' => 'small-groups',
 		'bible-reading-group-signup' => 'small-groups', 'blog' => 'basic-bible-study', 'event-signup' => 'events',
+		'privacy-policy' => 'privacy', 'terms-of-use' => 'terms',
 		'missions' => 'ministries', 'firstwatch' => 'basic-bible-study', 'the-first-watch-week-two' => 'basic-bible-study', 'the-first-watch-week-three' => 'basic-bible-study',
 	];
 	$path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');

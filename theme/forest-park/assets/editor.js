@@ -15,6 +15,7 @@
   make('messages', 'All Messages', 'playlist-video');
   make('live', 'Live Stream', 'video-alt2');
   make('calendar', 'Church Calendar', 'calendar-alt', [['calendar', 'Calendar', 0, 'Leave empty for the main calendar, or paste a calendar’s ID from Sunday Bridge.']]);
+  make('policy', 'App Policy', 'privacy', [['page', 'Which One', 0, 'privacy or terms. The words come from Sunday Bridge, so they always match the app.']]);
   make('studies', 'List of Posts', 'book', [['category', 'Category', 0, 'The category’s short name, like basic-bible-study.']]);
   make('form', 'Form', 'feedback', [
     ['title', 'Form Name', 0, 'Shown under Form Replies, not on the page.'],
