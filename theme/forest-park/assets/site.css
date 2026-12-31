@@ -329,3 +329,4 @@ textarea{min-height:130px;resize:vertical}
 @media (max-width:782px){.admin-bar .top{top:46px}}
 @media (max-width:480px){.foot-cols{font-size:15px;column-gap:16px}.fp-form>.half{grid-column:1/-1}.foot-cols{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.belt{overflow-x:auto}}
+.fp-form .fp-check{flex:0 0 100%;margin:4px 0}

@@ -23,6 +23,60 @@ function fp_form_fields($text) {
 }
 function fp_form_key($a) { return substr(md5(($a['title'] ?? '') . ($a['fields'] ?? '')), 0, 12); }
 
+// Spam checks. Turnstile keys live in the fp_turnstile option (site, secret), never in the theme.
+function fp_turnstile($which) { return trim((string) (((array) get_option('fp_turnstile', []))[$which] ?? '')); }
+
+/** A signed note of which form this is and when its page was opened. The browser's script sends it back. */
+function fp_form_pass($key) {
+	$data = $key . '.' . time() . '.' . wp_generate_password(8, false);
+	return $data . '.' . hash_hmac('sha256', $data, wp_salt('nonce') . 'fp_form');
+}
+function fp_form_pass_age($pass, $key) {
+	$parts = explode('.', (string) $pass);
+	if (count($parts) !== 4) return -1;
+	[$k, $t, $rand, $sig] = $parts;
+	if ($k !== $key || !hash_equals(hash_hmac('sha256', "$k.$t.$rand", wp_salt('nonce') . 'fp_form'), $sig)) return -1;
+	return time() - (int) $t;
+}
+add_action('rest_api_init', fn() => register_rest_route('forest-park/v1', '/form-pass', [
+	'methods' => 'GET', 'permission_callback' => '__return_true',
+	'callback' => function ($request) {
+		$response = new WP_REST_Response(['pass' => fp_form_pass(preg_replace('/\W/', '', (string) $request['form']))]);
+		$response->header('Cache-Control', 'no-store, max-age=0');
+		return $response;
+	},
+]));
+
+const FP_SPAM_WORDS = [
+	'seo', 'seo services', 'backlink', 'backlinks', 'back link', 'link building', 'linkbuilding', 'guest post', 'guest posting',
+	'first page of google', 'first page of google', 'rank on google', 'google ranking', 'search engine optimization', 'search engine optimisation',
+	'wikipedia page', 'wikipedia', 'crypto', 'cryptocurrency', 'bitcoin', 'forex', 'reply stop', 'text stop',
+	'casino', 'viagra', 'cialis', 'payday loan', 'porn', 'escort', 'onlyfans', 'web design services', 'digital marketing agency',
+	'increase your traffic', 'website traffic', 'cpanel', 'softaculous', 'fantastico', 'vps hosting', 'cheap hosting', 'promo code',
+	'unsubscribe here', 'lead generation', 'buy followers', 'telegram @',
+];
+function fp_spam_words() {
+	$words = array_merge(FP_SPAM_WORDS, array_filter(array_map('trim', preg_split('/\r?\n/', (string) get_option('fp_spam_words', '')))));
+	return array_unique(array_map('mb_strtolower', $words));
+}
+/** The spam phrase found in the answers, or '' when there is none. */
+function fp_spam_phrase($text) {
+	$text = mb_strtolower(html_entity_decode((string) $text, ENT_QUOTES, 'UTF-8'));
+	foreach (fp_spam_words() as $word) {
+		if ($word !== '' && preg_match('/(?<![\p{L}\p{N}])' . preg_quote($word, '/') . '(?![\p{L}\p{N}])/u', $text)) return $word;
+	}
+	return '';
+}
+function fp_turnstile_ok($token) {
+	if (trim((string) $token) === '') return false;
+	$r = wp_remote_post('https://challenges.cloudflare.com/turnstile/v0/siteverify', ['timeout' => 10, 'body' => [
+		'secret' => fp_turnstile('secret'), 'response' => (string) $token, 'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '',
+	]]);
+	if (is_wp_error($r)) return true; // Cloudflare could not be reached; the other checks still apply
+	$body = json_decode(wp_remote_retrieve_body($r), true);
+	return !empty($body['success']);
+}
+
 function fp_form_html($a) {
 	$key = fp_form_key($a);
 	$out = '';
@@ -48,7 +102,13 @@ function fp_form_html($a) {
 		else $out .= "<input name='$name' type='" . (['email' => 'email', 'phone' => 'tel'][$f['type']] ?? 'text') . "' maxlength='300'$auto$req>";
 		$out .= '</label>';
 	}
-	return '<form class="fp-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="fp_form"><input type="hidden" name="page" value="' . (int) get_the_ID() . '"><input type="hidden" name="form" value="' . $key . '"><label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>' . $out . '<div><button class="wp-element-button">' . esc_html($a['button']) . '</button></div></form>';
+	$check = '';
+	if (($site = fp_turnstile('site')) !== '' && fp_turnstile('secret') !== '') {
+		$check = '<div class="fp-check"><div class="cf-turnstile" data-sitekey="' . esc_attr($site) . '" data-theme="light"></div></div>';
+		wp_enqueue_script('cloudflare-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', [], null, ['strategy' => 'defer']);
+	}
+	// The signed pass is fetched by the page's script, so a copy of the page or a direct post does not have one.
+	return '<form class="fp-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="fp_form"><input type="hidden" name="page" value="' . (int) get_the_ID() . '"><input type="hidden" name="form" value="' . $key . '"><input type="hidden" name="fp_pass" value=""><label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label><label class="trap" aria-hidden="true">Leave this empty too<input name="fp_confirm_email" tabindex="-1" autocomplete="off"></label>' . $out . $check . '<div><button class="wp-element-button">' . esc_html($a['button']) . '</button></div></form>';
 }
 
 function fp_find_form($blocks, $key) {
@@ -71,7 +131,11 @@ function fp_form_receive() {
 	};
 	if (!$form) $answer(false, 'This form has changed. Please reload the page and try again.');
 	$thanks = ($form['thanks'] ?? '') ?: 'Thank you. We got your message.';
-	if (!empty($_POST['website'])) $answer(true, $thanks); // a robot filled in the hidden box
+	$robot = 'Your message could not be sent. Please reload the page and try again, or call the church office.';
+	if (!empty($_POST['website']) || !empty($_POST['fp_confirm_email'])) $answer(false, $robot); // a robot filled in a hidden box
+	$age = fp_form_pass_age(wp_unslash($_POST['fp_pass'] ?? ''), $key);
+	if ($age < 3 || $age > 2 * DAY_IN_SECONDS) $answer(false, $robot); // no signed pass, or sent faster than a person can type
+	if (fp_turnstile('site') !== '' && fp_turnstile('secret') !== '' && !fp_turnstile_ok(wp_unslash($_POST['cf-turnstile-response'] ?? ''))) $answer(false, 'Please complete the check that you are a person, then send again.');
 
 	$who = 'fp_form_' . md5($_SERVER['REMOTE_ADDR'] ?? '');
 	if (($count = (int) get_transient($who)) >= 10) $answer(false, 'That is a lot of messages at once. Please call the church office instead.');
@@ -90,6 +154,7 @@ function fp_form_receive() {
 		if ($v !== '') $rows[] = [$f['label'], $v];
 	}
 	if (!$rows) $answer(false, 'Please fill in the form first.');
+	if (fp_spam_phrase(implode("\n", array_column($rows, 1))) !== '') $answer(false, 'Your message could not be sent. Please call or email the church office.');
 	$title = ($form['title'] ?? '') ?: $page->post_title;
 	$id = wp_insert_post(['post_type' => 'fp_reply', 'post_status' => 'private', 'post_title' => wp_slash($title . ': ' . (trim(implode(' ', $name)) ?: $email ?: 'No name'))]);
 	if (!$id) $answer(false, 'Your message could not be saved. Please call the church office.');

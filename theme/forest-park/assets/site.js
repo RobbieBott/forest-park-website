@@ -132,11 +132,20 @@
     show();
   }
 
+  // Each form gets a signed pass from the server when its page opens, so posts that skip the page are turned away
+  const passes = new WeakMap();
+  const getPass = (form) => {
+    if (!passes.has(form)) passes.set(form, fetch(FP.pass + '?form=' + encodeURIComponent(form.elements.form.value), { cache: 'no-store' }).then((r) => r.json()).then((a) => a.pass || '').catch(() => { passes.delete(form); return ''; }));
+    return passes.get(form);
+  };
+  $$('.fp-form').forEach(getPass);
+
   // Forms answer in place
   document.addEventListener('submit', async (e) => {
     const form = e.target.closest('.fp-form');
     if (!form) return;
     e.preventDefault();
+    if (form.elements.fp_pass) form.elements.fp_pass.value = await getPass(form);
     const button = $('button', form);
     let msg = $('.form-msg', form);
     if (!msg) { msg = document.createElement('p'); msg.setAttribute('role', 'status'); form.append(msg); }
@@ -144,7 +153,7 @@
     try {
       const r = await fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       const a = await r.json();
-      if (a.ok) { form.replaceChildren(msg); } else msg.classList.add('bad');
+      if (a.ok) { form.replaceChildren(msg); } else { msg.classList.add('bad'); if (window.turnstile) try { turnstile.reset(form); } catch {} }
       msg.textContent = a.message;
       msg.scrollIntoView({ block: a.ok ? 'center' : 'nearest' }); // the form just shrank to one line, so the page would be left below it
     } catch { msg.classList.add('bad'); msg.textContent = 'That did not go through. Please try again, or call the church office.'; }

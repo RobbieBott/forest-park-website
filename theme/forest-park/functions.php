@@ -26,7 +26,7 @@ add_action('wp_enqueue_scripts', function () {
 	wp_enqueue_style('forest-park', $css, ['wp-block-library'], $v);
 	[$js, $v] = fp_asset('site.js');
 	wp_enqueue_script('forest-park', $js, [], $v, ['strategy' => 'defer']);
-	wp_localize_script('forest-park', 'FP', ['bridge' => fp_info('bridge'), 'messages' => rest_url('forest-park/v1/messages')]);
+	wp_localize_script('forest-park', 'FP', ['bridge' => fp_info('bridge'), 'messages' => rest_url('forest-park/v1/messages'), 'pass' => rest_url('forest-park/v1/form-pass')]);
 });
 
 add_action('init', function () {
