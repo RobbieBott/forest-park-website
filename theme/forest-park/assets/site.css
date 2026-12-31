@@ -250,6 +250,9 @@ html:not(.js) .belt{overflow-x:auto}
 .live-frame{container-type:inline-size;border:1px solid #d9d9d5}
 .live-frame iframe{display:block;width:calc(100% + 60px);max-width:none;height:calc(56.25cqi + 185px);margin:-30px -30px -26px;border:0}
 .cal{display:block;width:100%;border:0;min-height:480px}
+.sign-ups{margin-bottom:clamp(48px,6vw,80px)}
+.sign-ups h2{margin-bottom:28px}
+.cal.is-short{min-height:180px}
 dialog.player{width:min(720px,94vw,125vh);max-width:none;padding:0;border:0;color:#fff;border-radius:24px;container-type:inline-size}
 dialog.player::backdrop{background:rgba(0,0,0,.8)}
 dialog.player iframe{display:block;width:100%;height:min(calc(56.25cqi + 110px),88vh);border:0}
